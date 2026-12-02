@@ -1,10 +1,10 @@
 import firebase_admin
 from firebase_admin import credentials, firestore
 
-APIKEY = ''
+APIKEY = 'serviceAccountKey.json'
 COLLECTION = 'customer'
 
-firebase_admin.initialize_app(credentials.Certificate(KEY_FILE))
+firebase_admin.initialize_app(credentials.Certificate(APIKEY))
 _col = firestore.client().collection(COLLECTION)
 
 def load_all():
