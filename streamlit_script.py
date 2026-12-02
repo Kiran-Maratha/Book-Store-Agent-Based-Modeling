@@ -1,8 +1,22 @@
 import streamlit as st
 import requests
 import plotly.graph_objects as go
+from main import app
+import threading
+import time
+
+@st.cache_resource
+def start_api():
+    def run_api():
+        app.run(host="127.0.0.1", port=5000, use_reloader=False)
+
+    threading.Thread(target=run_api, daemon=True).start()
+    time.sleep(2)
+
+start_api()
 
 API_URL = "http://127.0.0.1:5000/forcing_terms"
+
 
 def show_data_individual(FT, BL, BT, PB, PC, PM, RQ, IC, RP, PS, WF, chart_key="default_chart"):
     FT = round(FT * 100, 2)
@@ -64,21 +78,33 @@ if st.button("Load customers"):
 if st.session_state.customers_data is not None:
     data = st.session_state.customers_data
 
-    col1, col2, col3 = st.columns([2.5, 6, 1.5])
+    col1, col2, col3, col4= st.columns([2.5, 6, 1.5, 1.5])
     col1.write("Customer ID")
+    col4.write("Delete")
     col2.write("Customer Retention Chart")
     col3.write("Percentage")
+    
 
     for cid, info in data.items():
         # print(info)
         percent = round(float(info['forcing_term']) * 100, 2)
         
-        col1, col2, col3 = st.columns([2.5, 6, 1.5])
+        col1, col2, col3, col4 = st.columns([2.5, 6, 1.5, 1.5])
         if col1.button(str(cid), key=f"btn_{cid}", use_container_width=True):
             st.session_state.selected_cid = cid
 
         col2.progress(percent / 100)
         col3.write(f"{percent}%")
+
+        if col4.button("Delete", key=f"del_{cid}", use_container_width=True):
+            r = requests.delete(f"{API_URL}/{cid}")
+            if r.status_code == 204:
+                st.session_state.customers_data.pop(cid)
+                if st.session_state.selected_cid == cid:
+                    st.session_state.selected_cid = None
+                st.rerun()
+            else:
+                st.error(r.text)
 
         if st.session_state.selected_cid == cid:
             cid = st.session_state.selected_cid
@@ -98,7 +124,8 @@ if st.session_state.customers_data is not None:
             WF = float(info['WF'])
             show_data_individual(FT, BL, BT, PB, PC, PM, RQ, IC, RP, PS, WF, chart_key=f"customer_{cid}")
 
-    st.json(data)
+    with st.expander("Raw data (JSON)"):
+        st.json(data)
 
 
 st.header("Compute new forcing term")

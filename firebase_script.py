@@ -1,10 +1,19 @@
 import firebase_admin
 from firebase_admin import credentials, firestore
+import streamlit as st
 
 APIKEY = 'serviceAccountKey.json'
 COLLECTION = 'customer'
 
-firebase_admin.initialize_app(credentials.Certificate(APIKEY))
+def get_credentials():
+    try:
+        return credentials.Certificate(dict(st.secrets['firebase']))
+    except Exception:
+        return credentials.Certificate(APIKEY)
+
+if not firebase_admin._apps:
+    firebase_admin.initialize_app(get_credentials())
+
 _col = firestore.client().collection(COLLECTION)
 
 def load_all():
