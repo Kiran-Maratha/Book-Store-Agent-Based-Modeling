@@ -98,7 +98,6 @@ if st.session_state.customers_data is not None:
             WF = float(info['WF'])
             show_data_individual(FT, BL, BT, PB, PC, PM, RQ, IC, RP, PS, WF, chart_key=f"customer_{cid}")
 
-
     st.json(data)
 
 
