@@ -1,15 +1,23 @@
 import firebase_admin
+import json
 from firebase_admin import credentials, firestore
-import streamlit as st
+import os
 
-APIKEY = 'serviceAccountKey.json'
-COLLECTION = 'customer'
+APIKEY = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "serviceAccountKey.json")
+COLLECTION = "customer"
 
 def get_credentials():
-    try:
-        return credentials.Certificate(dict(st.secrets['firebase']))
-    except Exception:
+    raw_json = os.getenv("FIREBASE_CREDENTIALS_JSON")
+    if raw_json:
+        return credentials.Certificate(json.loads(raw_json))
+
+    if os.path.exists(APIKEY):
         return credentials.Certificate(APIKEY)
+
+    raise RuntimeError(
+        "Firebase credentials not found. Set FIREBASE_CREDENTIALS_JSON, "
+        "configure [firebase] in Streamlit secrets, or provide serviceAccountKey.json."
+    )
 
 if not firebase_admin._apps:
     firebase_admin.initialize_app(get_credentials())
