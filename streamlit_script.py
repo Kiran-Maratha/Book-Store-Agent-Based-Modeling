@@ -48,7 +48,7 @@ def show_data_individual(FT, BL, BT, PB, PC, PM, RQ, IC, RP, PS, WF, chart_key="
     })
 
 
-st.title("Customer Retention Dashboard")
+st.title("Book Store Customer Retention Dashboard")
 st.header("Current customers")
 
 if "customers_data" not in st.session_state:
