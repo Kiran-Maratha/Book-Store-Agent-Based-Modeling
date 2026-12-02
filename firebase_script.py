@@ -6,17 +6,15 @@ import os
 APIKEY = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "serviceAccountKey.json")
 COLLECTION = "customer"
 
+# get api
 def get_credentials():
     raw_json = os.getenv("FIREBASE_CREDENTIALS_JSON")
     if raw_json:
         return credentials.Certificate(json.loads(raw_json))
-
     if os.path.exists(APIKEY):
         return credentials.Certificate(APIKEY)
-
     raise RuntimeError(
-        "Firebase credentials not found. Set FIREBASE_CREDENTIALS_JSON, "
-        "configure [firebase] in Streamlit secrets, or provide serviceAccountKey.json."
+        "FAILED API CALL"
     )
 
 if not firebase_admin._apps:
@@ -24,6 +22,7 @@ if not firebase_admin._apps:
 
 _col = firestore.client().collection(COLLECTION)
 
+# load files
 def load_all(retry=None, timeout=15):
     customers = {}
     for d in _col.stream():

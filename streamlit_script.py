@@ -17,7 +17,6 @@ start_api()
 
 API_URL = "http://127.0.0.1:5000/forcing_terms"
 
-
 def show_data_individual(FT, BL, BT, PB, PC, PM, RQ, IC, RP, PS, WF, chart_key="default_chart"):
     FT = round(FT * 100, 2)
     BL = round(BL * 100, 2)
@@ -26,7 +25,6 @@ def show_data_individual(FT, BL, BT, PB, PC, PM, RQ, IC, RP, PS, WF, chart_key="
     PC = round(PC * 100, 2)
 
     color = '#006a4e' if FT > 60 else '#c32148'
-
     fig = go.Figure(go.Pie(values=[FT, 100-FT],
                            labels=['Retention', 'Churn'],
                            text =[f"{FT}%", ""],
@@ -156,5 +154,3 @@ if st.button("Compute"):
         
     else:
         st.error(r.text)
-
-
