@@ -16,7 +16,7 @@ if not firebase_admin._apps:
 
 _col = firestore.client().collection(COLLECTION)
 
-def load_all():
+def load_all(retry=None, timeout=15):
     customers = {}
     for d in _col.stream():
         customers[d.id] = d.to_dict()
