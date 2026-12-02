@@ -24,3 +24,14 @@ def add_if_missing(data):
     for customer_id, data in data.items():
         if customer_id not in existing:
             save(customer_id, data)
+
+def delete_all():
+    print('----Warning----')
+    user_input = input('are you sure? yes/no: ').strip().lower()
+    if user_input == 'yes':
+        count = 0
+        for row in _col.list_documents():
+            row.delete()
+            count += 1
+    print(f'{count} row deleted')
+    return count
